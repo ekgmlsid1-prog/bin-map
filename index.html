@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산책길 쓰레기통</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#20302a;background:#fff}
+header{padding:12px 16px;background:#ffd23f}
+h1{font-size:22px;margin:0}
+#map{flex:1;min-height:0;background:#e6e9e4}
+#panel{max-height:42dvh;overflow:auto;padding:12px 16px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+button{flex:1;min-height:46px;border:0;border-radius:10px;font:inherit;font-weight:600;background:#20302a;color:#fff;cursor:pointer}
+button.alt{background:#e8ebe6;color:#20302a}
+button:focus-visible,li button:focus-visible{outline:3px solid #e4572e}
+#msg{margin:4px 0;color:#4b5a54}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;border-top:1px solid #dde2dc;padding:6px 0}
+li button{background:none;color:inherit;text-align:left;padding:0}
+li b{white-space:nowrap}
+.pin{width:26px;height:26px;border-radius:50%;background:#e4572e;border:3px solid #fff;box-shadow:0 1px 5px #0006}
+.pin.mine{background:#2374ab}
+.pin.approx{background:#fff;border-color:#e4572e}
+small{color:#4b5a54;font-weight:400}
+summary{padding:12px 0;cursor:pointer}
+#nomap a{display:block;padding:10px 0;border-top:1px solid #dde2dc;color:inherit}
+#src{font-size:13px;color:#4b5a54}
+</style></head><body>
+<header><h1>산책길 쓰레기통</h1></header>
+<div id="map"></div>
+<div id="panel">
+<div class="row"><button id="near">내 주변 찾기</button><button id="add" class="alt">쓰레기통 추가</button></div>
+<p id="msg" role="status"></p><ul id="list"></ul>
+<details id="nomap"><summary></summary></details>
+<p id="src">자료: 서울 열린데이터광장 가로쓰레기통 설치정보(2025년 11월 기준), 버스정류소 위치정보. 주소로 찾은 위치라 실제와 조금 다르거나 철거됐을 수 있어요. 흰색 핀은 근처 정류장이나 앞뒤 번지로 추정한 위치예요.</p></div>
+<script src="leaflet/leaflet.js"></script><script src="bins.js"></script>
+<script>
+const $ = id => document.getElementById(id), KEY = 'my-bins';
+const EUNGAM = [37.5986, 126.9156]; // 응암역 부근
+let mine = [], here = null, adding = false, meDot;
+try { mine = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const map = L.map('map').setView(EUNGAM, 16), layer = L.layerGroup().addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap'}).addTo(map);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); }
+  catch { $('msg').textContent = '이 브라우저에는 저장할 수 없어요.'; }
+}
+function popup(b) {
+  const d = document.createElement('div'), t = document.createElement('strong'), a = document.createElement('a');
+  t.textContent = b.name;
+  a.textContent = '카카오맵으로 길찾기'; a.target = '_blank'; a.rel = 'noopener';
+  a.href = `https://map.kakao.com/link/to/${encodeURIComponent(b.name.replaceAll(',', ' '))},${b.lat},${b.lng}`;
+  const s = document.createElement('small');
+  s.textContent = [b.addr, b.kinds, b.approx && '대략적인 위치'].filter(Boolean).join(' · ');
+  d.append(t, document.createElement('br'), s, document.createElement('br'), a);
+  if (b.mine) {
+    const x = document.createElement('button'); x.textContent = '삭제'; x.className = 'alt'; x.style.width = '100%';
+    x.onclick = () => { mine = mine.filter(m => m.id !== b.id); save(); draw(); };
+    d.append(x);
+  }
+  return d;
+}
+function draw() {
+  layer.clearLayers(); $('list').replaceChildren();
+  const from = L.latLng(here || EUNGAM);
+  const all = [...window.BINS, ...mine].map(b => ({...b, m: from.distanceTo([b.lat, b.lng])})).sort((a, b) => a.m - b.m);
+  all.forEach((b, i) => {
+    const k = L.marker([b.lat, b.lng], {title: b.name, icon: L.divIcon({className: '', iconSize: [26, 26], html: `<div class="pin${b.mine ? ' mine' : b.approx ? ' approx' : ''}"></div>`})}).bindPopup(() => popup(b)).addTo(layer);
+    if (i > 9) return;
+    const li = document.createElement('li'), go = document.createElement('button'), m = document.createElement('b');
+    go.textContent = b.name + (b.approx ? ' (대략)' : ''); m.textContent = b.m < 1000 ? Math.round(b.m) + 'm' : (b.m / 1000).toFixed(1) + 'km';
+    go.onclick = () => { map.setView([b.lat, b.lng], 18); k.openPopup(); };
+    li.append(go, m); $('list').append(li);
+  });
+  $('msg').textContent = all.length ? `${here ? '내 위치' : '응암역'}에서 가까운 순서 (직선거리)` : '아직 등록된 쓰레기통이 없어요. 추가 버튼으로 등록해 보세요.';
+}
+function setAdding(v) { adding = v; $('add').textContent = v ? '추가 취소' : '쓰레기통 추가'; }
+$('add').onclick = () => { setAdding(!adding); if (adding) $('msg').textContent = '지도에서 쓰레기통이 있는 곳을 누르세요.'; else draw(); };
+map.on('click', e => {
+  if (!adding) return;
+  setAdding(false);
+  mine.push({id: 'm' + Date.now(), name: `내가 등록한 쓰레기통 ${mine.length + 1}`, lat: e.latlng.lat, lng: e.latlng.lng, mine: true});
+  draw(); save();
+});
+$('near').onclick = () => {
+  if (!navigator.geolocation) return $('msg').textContent = '이 브라우저는 위치 기능을 지원하지 않아요.';
+  $('msg').textContent = '위치를 찾는 중…';
+  navigator.geolocation.getCurrentPosition(p => {
+    here = [p.coords.latitude, p.coords.longitude];
+    meDot ? meDot.setLatLng(here) : meDot = L.circleMarker(here, {radius: 8, color: '#fff', weight: 3, fillColor: '#2374ab', fillOpacity: 1}).addTo(map);
+    map.setView(here, 17); draw();
+  }, () => $('msg').textContent = '위치를 가져오지 못했어요. 위치 권한을 확인해 주세요.', {enableHighAccuracy: true, timeout: 10000});
+};
+const nomap = window.NO_MAP || [];
+$('nomap').hidden = !nomap.length;
+$('nomap').firstElementChild.textContent = `지도에 표시하지 못한 ${nomap.length}곳 (주소로 검색)`;
+for (const b of nomap) {
+  const a = document.createElement('a'); a.textContent = b.name === b.addr ? b.addr : `${b.name} (${b.addr})`;
+  a.href = 'https://map.kakao.com/link/search/' + encodeURIComponent('서울 은평구 ' + b.addr); a.target = '_blank'; a.rel = 'noopener';
+  $('nomap').append(a);
+}
+draw();
+</script></body></html>
