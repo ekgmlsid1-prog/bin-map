@@ -2,41 +2,69 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>산책길 쓰레기통</title>
+<meta name="theme-color" content="#ffb454">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#20302a;background:#fff}
-header{padding:12px 16px;background:#ffd23f}
-h1{font-size:22px;margin:0}
-#map{flex:1;min-height:0;background:#e6e9e4}
-#panel{max-height:42dvh;overflow:auto;padding:12px 16px}
-.row{display:flex;gap:8px;margin-bottom:8px}
-button{flex:1;min-height:46px;border:0;border-radius:10px;font:inherit;font-weight:600;background:#20302a;color:#fff;cursor:pointer}
-button.alt{background:#e8ebe6;color:#20302a}
-button:focus-visible,li button:focus-visible{outline:3px solid #e4572e}
-#msg{margin:4px 0;color:#4b5a54}
+:root{--ink:#3b2314;--soft:#6f5341;--sun:#ffb454;--red:#cf3d2a;--line:#f0e2d3}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;color:var(--ink);background:#fff;font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1,h2,button,#best strong{font-family:Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+button{font-size:18px;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #2374ab;outline-offset:2px}
+main{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:#f3ece2}
+h1{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));left:12px;margin:0;display:flex;align-items:center;gap:7px;padding:9px 18px 8px 13px;border-radius:99px;background:var(--sun);font-size:20px;line-height:1.3;box-shadow:0 2px 8px #3b231433}
+h1 svg{width:23px}
+#zoom{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));right:12px;display:grid;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 2px 8px #3b231433}
+#zoom button{width:46px;height:46px;background:none;font-size:24px}
+#dog{position:absolute;z-index:2;right:22px;bottom:-1px;width:112px;pointer-events:none}
+#sheet{background:var(--sun);display:flex;flex-direction:column;max-height:calc(100dvh - 200px)}
+#best{padding:4px 18px 14px}
+#handle{width:100%;height:30px;padding:0;background:none;touch-action:none}
+#handle::before{content:"";display:block;width:44px;height:5px;margin:auto;border-radius:9px;background:#3b231466}
+#msg{margin:0;font-size:15px}
+#best strong{display:block;font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1;min-height:54px;border-radius:27px;background:var(--red);color:#fff}
+.row #add{background:#fff;color:var(--ink)}
+#more{overflow:auto;background:#fff;padding:0 18px calc(14px + env(safe-area-inset-bottom));display:none}
+.open #more{display:block}
+h2{font-size:19px;margin:16px 0 4px}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px;border-top:1px solid #dde2dc;padding:6px 0}
-li button{background:none;color:inherit;text-align:left;padding:0}
-li b{white-space:nowrap}
-.pin{width:26px;height:26px;border-radius:50%;background:#e4572e;border:3px solid #fff;box-shadow:0 1px 5px #0006;cursor:pointer}
-.me{width:18px;height:18px;border-radius:50%;background:#2374ab;border:3px solid #fff;box-shadow:0 0 0 6px #2374ab44}
-.pop{position:relative;width:230px;margin-bottom:22px;padding:12px 40px 12px 14px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #0005;white-space:normal;overflow-wrap:anywhere;font-size:15px}
-.pop a{display:block;padding:8px 0;color:#1b5e8c}
-.pop .x{position:absolute;top:0;right:0;width:40px;min-height:40px;padding:0;background:none;color:inherit}
-.pin.mine{background:#2374ab}
-.pin.approx{background:#fff;border-color:#e4572e}
-small{color:#4b5a54;font-weight:400}
-summary{padding:12px 0;cursor:pointer}
-#nomap a{display:block;padding:10px 0;border-top:1px solid #dde2dc;color:inherit}
-#src{font-size:13px;color:#4b5a54}
+li{border-bottom:1px solid var(--line)}
+li button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 0;background:none;text-align:left;font:inherit}
+li b{white-space:nowrap;color:var(--red)}
+.pin{width:34px;height:42px;cursor:pointer;color:var(--red);filter:drop-shadow(0 2px 2px #3b231466)}
+.pin.mine{color:#6b3fa0}
+.pin svg{display:block}
+.me{width:20px;height:20px;border-radius:50%;background:#2374ab;border:3px solid #fff;box-shadow:0 0 0 8px #2374ab44}
+small{color:var(--soft)}
+.pop{position:relative;width:250px;margin-bottom:50px;padding:14px 44px 14px 16px;background:#fff;border-radius:20px;box-shadow:0 3px 14px #3b231455;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+.pop a{display:block;margin-top:10px;padding:10px;border-radius:22px;background:var(--red);color:#fff;text-align:center;text-decoration:none;margin-right:-28px}
+.pop .alt{width:calc(100% + 28px);min-height:44px;margin-top:8px;border-radius:22px;background:var(--line);font-size:16px}
+.pop .x{position:absolute;top:4px;right:4px;width:44px;height:44px;background:none}
+summary{padding:14px 0;cursor:pointer}
+#nomap a{display:block;padding:10px 0;border-top:1px solid var(--line);color:inherit}
+#src{font-size:13px;color:var(--soft)}
+@media(min-width:760px){body{flex-direction:row-reverse}#sheet{width:380px;max-height:none}#more{display:block;flex:1}#handle{visibility:hidden}}
 </style></head><body>
-<header><h1>산책길 쓰레기통</h1></header>
-<div id="map"></div>
-<div id="panel">
-<div class="row"><button id="near">내 주변 찾기</button><button id="add" class="alt">쓰레기통 추가</button></div>
-<p id="msg" role="status"></p><ul id="list"></ul>
+<main><div id="map"></div><h1><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.6" cy="6.6" rx="2.3" ry="3.2"/><ellipse cx="14.8" cy="6.6" rx="2.3" ry="3.2"/><ellipse cx="19.2" cy="11" rx="2.2" ry="3"/><path d="M12.2 11.5c-3 0-6 4-6 6.400c0 2 1.700 2.700 3.200 2.300 1.900-.5 3.700-.5 5.600 0 1.500.4 3.200-.3 3.200-2.300 0-2.400-3-6.400-6-6.400z"/></g></svg>산책길 쓰레기통</h1>
+<div id="zoom"><button id="in" aria-label="지도 확대">+</button><button id="out" aria-label="지도 축소">−</button></div>
+<svg id="dog" viewBox="0 0 120 84" aria-hidden="true">
+<path d="M24 84C20 40 36 16 60 16s40 24 36 68z" fill="#fff4e3"/>
+<path d="M34 24C18 16 6 30 8 50c1 12 14 14 19 4 4-9 5-19 7-30zM86 24c16-8 28 6 26 26-1 12-14 14-19 4-4-9-5-19-7-30z" fill="#a8602c"/>
+<path d="M66 18c16 2 24 16 22 30-8 8-22 4-24-8-1-8 0-15 2-22z" fill="#d98f4e"/>
+<circle cx="45" cy="46" r="5" fill="#3b2314"/><circle cx="75" cy="46" r="5" fill="#3b2314"/><circle cx="46.6" cy="44.4" r="1.6" fill="#fff"/><circle cx="76.6" cy="44.4" r="1.6" fill="#fff"/>
+<path d="M54 68q6 15 12 0z" fill="#f27d72"/><path d="M48 64q6 6 12 0 6 6 12 0" fill="none" stroke="#3b2314" stroke-width="2.6" stroke-linecap="round"/>
+<ellipse cx="60" cy="57" rx="7.5" ry="5.5" fill="#3b2314"/>
+<path d="M14 84c0-13 24-13 24 0zM82 84c0-13 24-13 24 0z" fill="#fff4e3" stroke="#d98f4e" stroke-width="2"/></svg></main>
+<section id="sheet"><button id="handle" aria-label="목록 펼치기" aria-expanded="false"></button>
+<div id="best"><p id="msg" role="status"></p><strong id="top"></strong>
+<div class="row"><button id="near">내 주변 찾기</button><button id="add">쓰레기통 추가</button></div></div>
+<div id="more"><h2>가까운 쓰레기통</h2><ul id="list"></ul>
 <details id="nomap"><summary></summary></details>
-<p id="src">자료: 서울 열린데이터광장 가로쓰레기통 설치정보(2025년 11월 기준), 버스정류소 위치정보. 주소로 찾은 위치라 실제와 조금 다르거나 철거됐을 수 있어요. 흰색 핀은 근처 정류장이나 앞뒤 번지로 추정한 위치예요. 일부 좌표 © OpenStreetMap 기여자.</p></div>
+<p id="src">자료: 서울 열린데이터광장 가로쓰레기통 설치정보(2025년 11월 기준), 버스정류소 위치정보. 주소로 찾은 위치라 실제와 조금 다르거나 철거됐을 수 있어요. 흰색 핀은 근처 정류장이나 앞뒤 번지로 추정한 위치예요. 일부 좌표 © OpenStreetMap 기여자.</p></div></section>
 <script src="bins.js"></script>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=58d228df3368e35602decdbac2b26e83&libraries=services&autoload=false"></script>
 <script>
@@ -45,6 +73,9 @@ const EUNGAM = [37.5986, 126.9156]; // 응암역 부근
 let mine = [], found = [], here = null, adding = false, map, meDot, pop, pins = [];
 let nomap = window.NO_MAP || [];
 try { mine = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+// 핀: 색이 찬 것은 확인된 위치, 흰색은 대략적인 위치
+const pinSvg = approx => `<svg width="34" height="42" viewBox="0 0 34 42"><path d="M17 41C13 34 2 27 2 16a15 15 0 0 1 30 0c0 11-11 18-15 25z" fill="${approx ? '#fff' : 'currentColor'}" stroke="${approx ? 'currentColor' : '#fff'}" stroke-width="2.500"/><path d="M10 11.500h14M14.500 11V9h5v2M11.500 14l1 10h9l1-10M15.300 15.500v6M18.700 15.500v6" fill="none" stroke="${approx ? 'currentColor' : '#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const dist = m => m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(1) + 'km';
 const at = (lat, lng) => new kakao.maps.LatLng(lat, lng);
 
 function save() {
@@ -78,13 +109,29 @@ function draw() {
   pins.forEach(p => p.setMap(null)); pins = [];
   const from = here || EUNGAM;
   const all = [...window.BINS, ...found, ...mine].map(b => ({...b, m: meters(from, [b.lat, b.lng])})).sort((a, b) => a.m - b.m);
-  if (map) pins = all.map(b => new kakao.maps.CustomOverlay({map, position: at(b.lat, b.lng), yAnchor: .5, clickable: true,
-    content: el('div', {className: 'pin' + (b.mine ? ' mine' : b.approx ? ' approx' : ''), title: b.name, onclick: () => openPop(b)})}));
+  if (map) pins = all.map(b => new kakao.maps.CustomOverlay({map, position: at(b.lat, b.lng), yAnchor: 1, clickable: true,
+    content: el('div', {innerHTML: pinSvg(b.approx), className: 'pin' + (b.mine ? ' mine' : b.approx ? ' approx' : ''), title: b.name, onclick: () => openPop(b)})}));
   $('list').replaceChildren(...all.slice(0, 10).map(b => el('li', {},
-    el('button', {textContent: b.name + (b.approx ? ' (대략)' : ''), onclick: () => { if (map) { map.setLevel(2); map.setCenter(at(b.lat, b.lng)); openPop(b); } }}),
-    el('b', {textContent: b.m < 1000 ? Math.round(b.m) + 'm' : (b.m / 1000).toFixed(1) + 'km'}))));
-  if (!adding) $('msg').textContent = `${here ? '내 위치' : '응암역'}에서 가까운 순서 (직선거리)`;
+    el('button', {onclick: () => show(b)}, el('span', {textContent: b.name + (b.approx ? ' (대략)' : '')}), el('b', {textContent: dist(b.m)})))));
+  if (!adding) {
+    $('msg').textContent = `${here ? '내 위치' : '응암역'}에서 가장 가까운 곳, 직선거리 ${dist(all[0].m)}`;
+    $('top').textContent = all[0].name + (all[0].approx ? ' (대략)' : '');
+  }
 }
+function show(b) {
+  if (!map) return;
+  sheet(false); map.relayout(); map.setLevel(2); map.setCenter(at(b.lat, b.lng)); map.panBy(0, -70); openPop(b);
+}
+function sheet(open) {
+  $('sheet').classList.toggle('open', open);
+  $('handle').ariaExpanded = open; $('handle').ariaLabel = open ? '목록 접기' : '목록 펼치기';
+}
+let dragY = null, dragged = false;
+$('handle').onpointerdown = e => { dragY = e.clientY; dragged = false; $('handle').setPointerCapture(e.pointerId); };
+$('handle').onpointerup = e => { const d = e.clientY - dragY; if (dragY !== null && Math.abs(d) > 20) { dragged = true; sheet(d < 0); } dragY = null; };
+$('handle').onclick = () => { if (!dragged) sheet(!$('sheet').classList.contains('open')); dragged = false; };
+$('in').onclick = () => map?.setLevel(map.getLevel() - 1);
+$('out').onclick = () => map?.setLevel(map.getLevel() + 1);
 function drawNomap() {
   $('nomap').hidden = !nomap.length;
   $('nomap').replaceChildren(el('summary', {textContent: `지도에 표시하지 못한 ${nomap.length}곳 (주소로 검색)`}),
@@ -110,8 +157,8 @@ async function locate() {
 function setAdding(v) { adding = v; $('add').textContent = v ? '추가 취소' : '쓰레기통 추가'; }
 $('add').onclick = () => {
   if (!map) return;
-  setAdding(!adding); closePop();
-  if (adding) $('msg').textContent = '지도에서 쓰레기통이 있는 곳을 누르세요.'; else draw();
+  setAdding(!adding); closePop(); sheet(false);
+  if (adding) { $('msg').textContent = '쓰레기통을 발견했나요?'; $('top').textContent = '지도에서 그 자리를 눌러 주세요'; } else draw();
 };
 $('near').onclick = () => {
   if (!navigator.geolocation) return $('msg').textContent = '이 브라우저는 위치 기능을 지원하지 않아요.';
@@ -128,7 +175,6 @@ $('near').onclick = () => {
 draw(); drawNomap();
 if (window.kakao?.maps) kakao.maps.load(() => {
   map = new kakao.maps.Map($('map'), {center: at(...EUNGAM), level: 4});
-  map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
   kakao.maps.event.addListener(map, 'click', e => {
     if (!adding) return closePop();
     setAdding(false);
